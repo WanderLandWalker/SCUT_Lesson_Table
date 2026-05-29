@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         SCUT_Lesson_Table
 // @namespace    http://xsjw2018.jw.scut.edu.cn/SCUT_Lesson_table
-// @version      5.1
-// @description  华工教务导出课表 - 系统导出(PDF/Excel) + 自定义多格式导出 + 课程合并
+// @version      6.0
+// @description  华工教务导出课表 - 多格式多选导出 + 课程合并
 // @author       mengyiqwq
 // @match        http://xsjw2018.jw.scut.edu.cn/*
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=scut.edu.cn
@@ -909,30 +909,20 @@
         panelHtml += '教师名/上课地点用逗号连接，周次自动合并（支持不连续周次如 "1-4周,9-12周"）。';
         panelHtml += '</div></div>';
 
-        // Format selection - System exports
+        // Format selection
         panelHtml += '<div class="__sec">';
-        panelHtml += '<div class="__sec_title">教务系统导出 <span style="font-weight:normal;color:#999;font-size:11px;">（使用系统自带导出，不需要额外依赖）</span></div>';
-        panelHtml += '<div class="__fmt_grid">';
-        panelHtml += '<label><input type="checkbox" data-fmt="sys_pdf"> PDF（系统生成）</label>';
-        panelHtml += '<label><input type="checkbox" data-fmt="sys_xlsx"> Excel（系统生成）</label>';
-        panelHtml += '</div>';
-        panelHtml += '<div class="__sys_note">系统导出使用页面当前显示字段，不受下方字段选择和合并开关影响。</div>';
-        panelHtml += '</div>';
-
-        // Format selection - Client exports
-        panelHtml += '<div class="__sec">';
-        panelHtml += '<div class="__sec_title">自定义导出 <span><button class="__preset_btn" id="__scut_fmt_all">全选</button><button class="__preset_btn" id="__scut_fmt_none">取消</button></span></div>';
+        panelHtml += '<div class="__sec_title">导出格式 <span><button class="__preset_btn" id="__scut_fmt_all">全选</button><button class="__preset_btn" id="__scut_fmt_none">取消</button></span></div>';
         panelHtml += '<div class="__fmt_grid">';
         var fmtDefs = [
-            { key: 'json',  label: 'JSON',           lib: '' },
-            { key: 'csv',   label: 'CSV',            lib: '' },
-            { key: 'txt',   label: 'TXT',            lib: '' },
-            { key: 'md',    label: 'Markdown (.md)',  lib: '' },
-            { key: 'ical',  label: 'iCal (.ics)',     lib: '' },
-            { key: 'docx',  label: 'DOCX (Word)',     lib: '' },
-            { key: 'pdf',   label: 'PDF（客户端生成）', lib: '需 jsPDF + html2canvas' },
+            { key: 'json',  label: 'JSON',            lib: '' },
+            { key: 'csv',   label: 'CSV',             lib: '' },
+            { key: 'txt',   label: 'TXT',             lib: '' },
+            { key: 'md',    label: 'Markdown (.md)',   lib: '' },
+            { key: 'ical',  label: 'iCal (.ics)',      lib: '' },
+            { key: 'docx',  label: 'DOCX (Word)',      lib: '' },
+            { key: 'pdf',   label: 'PDF',              lib: '需 jsPDF + html2canvas' },
             { key: 'xlsx',  label: 'XLSX (Excel)',     lib: '需 SheetJS' },
-            { key: 'jpg',   label: 'JPG',             lib: '需 html2canvas' }
+            { key: 'jpg',   label: 'JPG',              lib: '需 html2canvas' }
         ];
         for (var fi = 0; fi < fmtDefs.length; fi++) {
             var def = fmtDefs[fi];
@@ -1034,10 +1024,9 @@
                 return;
             }
 
-            var hasClientFmt = selectedFormats.some(function(f) { return f.indexOf('sys_') !== 0; });
             var selectedFields = getSelectedFields();
-            console.log('[SCUT Export] Fields:', selectedFields.length, 'HasClientFmt:', hasClientFmt);
-            if (hasClientFmt && selectedFields.length === 0) {
+            console.log('[SCUT Export] Fields:', selectedFields.length);
+            if (selectedFields.length === 0) {
                 alert('请至少选择一个导出字段！');
                 return;
             }
@@ -1045,10 +1034,9 @@
             console.log('[SCUT Export] Fields:', selectedFields.length, 'Formats:', selectedFormats.length);
 
             var baseName = getBaseName();
-            var clientFmts = selectedFormats.filter(function(f) { return f.indexOf('sys_') !== 0; });
-            var needXlsx  = clientFmts.indexOf('xlsx') >= 0;
-            var needJsPdf = clientFmts.indexOf('pdf')  >= 0;
-            var needH2C   = clientFmts.indexOf('pdf') >= 0 || clientFmts.indexOf('jpg') >= 0;
+            var needXlsx  = selectedFormats.indexOf('xlsx') >= 0;
+            var needJsPdf = selectedFormats.indexOf('pdf')  >= 0;
+            var needH2C   = selectedFormats.indexOf('pdf') >= 0 || selectedFormats.indexOf('jpg') >= 0;
             var warnEl = document.getElementById('__scut_lib_warn');
 
             try {
@@ -1078,65 +1066,14 @@
     }
 
     /* ================================================================
-       Server-side Export (leveraging 教务系统's built-in export)
+       doExport
        ================================================================ */
-
-    function triggerServerExport(type) {
-        if (typeof _path === 'undefined') {
-            alert('教务系统变量 _path 未定义，无法使用系统导出');
-            return;
-        }
-        if (typeof $ === 'undefined' || typeof $.buildForm !== 'function') {
-            alert('教务系统函数 $.buildForm 未定义，无法使用系统导出\n请尝试刷新页面后重试');
-            return;
-        }
-        if (!studentInfo || !studentInfo.XNM) {
-            alert('未获取到学生信息，请先查询课表');
-            return;
-        }
-
-        var requestMap = {};
-        requestMap["xnm"] = studentInfo.XNM;
-        requestMap["xqm"] = studentInfo.XQM;
-        requestMap["xnmc"] = studentInfo.XNMC;
-        requestMap["xqmmc"] = studentInfo.XQMMC;
-        requestMap["jgmc"] = studentInfo.JGMC || '';
-        requestMap["xm"] = studentInfo.XM || '';
-        requestMap["xxdm"] = (typeof $ !== 'undefined' && $.defined(studentInfo.XXDM)) ? studentInfo.XXDM : '';
-        requestMap["modelList[0].xnm"] = studentInfo.XNM;
-        requestMap["modelList[0].xqm"] = studentInfo.XQM;
-        requestMap["modelList[0].xnmc"] = studentInfo.XNMC;
-        requestMap["modelList[0].xqmmc"] = studentInfo.XQMMC;
-        requestMap["modelList[0].xh_id"] = studentInfo.XH_ID || '';
-        requestMap["modelList[0].xh"] = studentInfo.XH || '';
-        requestMap["modelList[0].xm"] = studentInfo.XM || '';
-        requestMap["modelList[0].bjmc"] = studentInfo.BJMC || '';
-        requestMap["modelList[0].xsdm"] = (typeof $ !== 'undefined' && $('#xsdm').length) ? ($('#xsdm').val() || '') : '';
-        requestMap["xsdm"] = requestMap["modelList[0].xsdm"];
-        requestMap["modelList[0].kclbdm"] = '';
-        requestMap["modelList[0].kclxdm"] = '';
-        requestMap["kclbdm"] = '';
-        requestMap["kclxdm"] = '';
-        requestMap["kzlx"] = "dy";
-
-        var doType = 'table';
-
-        if (type === 'sys_pdf') {
-            var pdfUrl = _path + "/kbcx/xskbcx_cxXsShcPdf.html?doType=" + doType;
-            $.buildForm("downForm", pdfUrl, requestMap).submit();
-        } else if (type === 'sys_xlsx') {
-            var xlsUrl = _path + "/kbcx/xskbcx_cxDcExcelXskb.html?doType=" + doType;
-            $.buildForm("downForm", xlsUrl, requestMap).submit();
-        }
-    }
 
     function doExport(formats, fields, baseName) {
         var errors = [];
         for (var i = 0; i < formats.length; i++) {
             try {
                 switch (formats[i]) {
-                    case 'sys_pdf':  triggerServerExport('sys_pdf'); break;
-                    case 'sys_xlsx': triggerServerExport('sys_xlsx'); break;
                     case 'json': exportJson(fields, baseName); break;
                     case 'csv':  exportCsv(fields, baseName);  break;
                     case 'txt':  exportTxt(fields, baseName);  break;
