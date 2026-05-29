@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SCUT_Lesson_Table
 // @namespace    http://xsjw2018.jw.scut.edu.cn/SCUT_Lesson_table
-// @version      6.0
+// @version      6.1
 // @description  华工教务导出课表 - 多格式多选导出 + 课程合并
 // @author       mengyiqwq
 // @match        http://xsjw2018.jw.scut.edu.cn/*
@@ -1143,6 +1143,15 @@
             return origAjax.call(this, settings);
         };
         jQuery.ajax.apply = Function.prototype.apply;
+
+        // Auto-click the search button after page load
+        setTimeout(function() {
+            var searchBtn = document.getElementById('search_go');
+            if (searchBtn) {
+                console.log('[SCUT Export] Auto-clicking search button');
+                searchBtn.click();
+            }
+        }, 500);
     }
 
     /* ================================================================
