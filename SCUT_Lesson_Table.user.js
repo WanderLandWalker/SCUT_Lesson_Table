@@ -8,8 +8,8 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=scut.edu.cn
 // @grant        GM_addStyle
 // @license      GPL-3.0 License
-// @downloadURL  https://update.greasyfork.org.cn/scripts/450579/SCUT_Lesson_Table.user.js
-// @updateURL    https://update.greasyfork.org.cn/scripts/450579/SCUT_Lesson_Table.meta.js
+// @downloadURL  https://raw.githubusercontent.com/WanderLandWalker/SCUT_Lesson_Table/master/SCUT_Lesson_Table.user.js
+// @updateURL    https://raw.githubusercontent.com/WanderLandWalker/SCUT_Lesson_Table/master/SCUT_Lesson_Table.meta.js
 // ==/UserScript==
 
 (function() {
