@@ -156,7 +156,7 @@
 也欢迎请作者喝杯咖啡：
 
 <p>
-  <img src="images/赞赏.jpg" alt="赞赏码" width="250">
+  <img src="images/donate.jpg" alt="赞赏码" width="250">
 </p>
 
 ---
