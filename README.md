@@ -11,10 +11,10 @@
   <a href="https://scriptcat.org/zh-CN/script-show-page/6447">
     <img src="https://img.shields.io/badge/ScriptCat-安装脚本-orange?style=for-the-badge" alt="ScriptCat">
   </a>
-  <a href="https://github.com/WanderLandWalker/SCUT_Lesson_Table/releases">
-    <img src="https://img.shields.io/github/v/release/WanderLandWalker/SCUT_Lesson_Table?style=for-the-badge&label=最新版本" alt="Release">
+  <a href="https://github.com/WanderLandWalker/SCUT_Lesson_Table/releases/latest">
+    <img src="https://img.shields.io/badge/Release-v6.1-blue?style=for-the-badge" alt="Release">
   </a>
-  <img src="https://img.shields.io/github/license/WanderLandWalker/SCUT_Lesson_Table?style=for-the-badge" alt="License">
+  <img src="https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge" alt="License">
 </p>
 
 ---
